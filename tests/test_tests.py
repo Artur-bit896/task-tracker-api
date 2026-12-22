@@ -97,3 +97,35 @@ def test_create_task_empty_title(client):
     )
 
     assert response.status_code == 422
+
+
+def test_update_task_title_null(client):
+    create_response = client.post(
+        "/api/v1/tasks",
+        json={"title": "Старая задача"},
+    )
+    task_id = create_response.json()["id"]
+
+    response = client.patch(
+        f"/api/v1/tasks/{task_id}",
+        json={"title": None},
+    )
+
+    assert response.status_code == 422
+
+
+def test_update_status_null(client):
+    create_response = client.post("/api/v1/tasks", json={"title": "Old zadacha"})
+    task_id = create_response.json()["id"]
+    response = client.patch(f"/api/v1/tasks/{task_id}", json={"status": None})
+    assert response.status_code == 422
+
+
+def test_update_description_null(client):
+    create_response = client.post(
+        "/api/v1/tasks", json={"title": "zadacha", "description": "opisanie"}
+    )
+    task_id = create_response.json()["id"]
+    response = client.patch(f"/api/v1/tasks/{task_id}", json={"description": None})
+    assert response.status_code == 200
+    assert response.json()["description"] is None

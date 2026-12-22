@@ -41,3 +41,10 @@ class TaskUpdate(BaseModel):
                 "Это название не может быть использовано так как состоит только из пробелов"
             )
         return clean_title
+
+    @field_validator("title", "status", mode="before")
+    @classmethod
+    def null_is_not_valid(cls, value):
+        if value is None:
+            raise ValueError("это поле не может быть значением Null")
+        return value
