@@ -129,3 +129,30 @@ def test_update_description_null(client):
     response = client.patch(f"/api/v1/tasks/{task_id}", json={"description": None})
     assert response.status_code == 200
     assert response.json()["description"] is None
+
+
+def test_create_task_strips_title(client):
+    response = client.post(
+        "/api/v1/tasks",
+        json={"title": "  Купить хлеб  "},
+    )
+    assert response.status_code == 201
+    assert response.json()["title"] == "Купить хлеб"
+
+
+def test_update_task_strips_title(client):
+    # Создаём задачу
+    create_response = client.post(
+        "/api/v1/tasks",
+        json={"title": "Старая задача"},
+    )
+    # Получаем её id
+    task_id = create_response.json()["id"]
+    # Обновляем название с пробелами
+    response = client.patch(
+        f"/api/v1/tasks/{task_id}",
+        json={"title": "  Купить хлеб  "},
+    )
+    # Проверяем, что API вернул очищенное название
+    assert response.status_code == 200
+    assert response.json()["title"] == "Купить хлеб"
